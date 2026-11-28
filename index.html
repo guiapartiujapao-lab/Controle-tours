@@ -428,6 +428,7 @@ body.role-vendedor .tab[data-tab="cs"]{display:flex!important}
         <div class="form-group grp-agencia" style="display:none"><label>Horario de Inicio</label><input type="time" id="f-horario"></div>
         <div class="form-group grp-agencia" style="display:none"><label>Hotel para Encontro</label><input type="text" id="f-hotel" placeholder="Nome do hotel"></div>
         <div class="form-group grp-agencia" style="display:none"><label>Comprovante</label><div style="display:flex;align-items:center;gap:8px"><button type="button" id="btnUpAgenciaForm" style="padding:4px 12px;border-radius:4px;border:1px dashed var(--blue);background:transparent;color:var(--blue);font-size:0.78rem;cursor:pointer">Anexar Comprovante</button><span id="agenciaFormNome" style="font-size:0.75rem;color:var(--green);display:none"></span><button type="button" id="btnRemAgenciaForm" style="padding:3px 8px;border-radius:4px;border:1px solid var(--red);background:transparent;color:var(--red);font-size:0.72rem;cursor:pointer;display:none">X</button></div></div>
+        <div class="form-group"><label>Pacote</label><select id="f-pacote"><option value="NAO">NAO</option><option value="SIM">SIM</option></select></div>
         <div class="form-group"><label>Observacoes</label><input type="text" id="f-obs" placeholder="Opcional"></div>
       </div>
       <div class="form-row cs-hide">
@@ -1156,7 +1157,7 @@ document.getElementById('f-restantePago').addEventListener('change', () => {
 function clearForm() {
   ['f-dataVenda','f-cliente','f-telefone','f-pessoas','f-valorUsd','f-cambio','f-despesa','f-obs','f-agencia','f-horario','f-hotel'].forEach(id => document.getElementById(id).value = '');
   ['f-destino','f-guia','f-pagamento','f-duracao'].forEach(id => document.getElementById(id).value = '');
-  ['f-extensao','f-sinalPago','f-restantePago'].forEach(id => document.getElementById(id).value = 'NAO');
+  ['f-extensao','f-sinalPago','f-restantePago','f-pacote'].forEach(id => document.getElementById(id).value = 'NAO');
   document.getElementById('f-valorExtensao').value = '';
   document.getElementById('f-valorExtensaoBrl').value = '';
   document.getElementById('grpValorExtensao').style.display = 'none';
@@ -1211,6 +1212,7 @@ function getFormData() {
     tipoGuia: isSocio ? 'SOCIO' : 'EXTERNO',
     status: document.getElementById('f-status').value,
     estorno: document.getElementById('f-status').value === 'CANCELADO' ? document.getElementById('f-estorno').value : 'NAO',
+    pacote: document.getElementById('f-pacote').value,
     obs: document.getElementById('f-obs').value.trim(),
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   };
@@ -1264,6 +1266,7 @@ function fillForm(t) {
   document.getElementById('f-status').value = t.status || 'CONFIRMADO';
   document.getElementById('grpEstorno').style.display = t.status === 'CANCELADO' ? '' : 'none';
   document.getElementById('f-estorno').value = t.estorno || 'NAO';
+  document.getElementById('f-pacote').value = t.pacote || 'NAO';
   document.getElementById('f-obs').value = t.obs || '';
   if (t.tipoTour === 'AGENCIA') {
     document.getElementById('f-agencia').value = t.agencia || '';
@@ -1691,6 +1694,7 @@ function showTourDetail(t) {
     }
     body += `<br><b>Valor BRL:</b> ${fmtBrl(fat(t))}<br><b>Pagamento:</b> ${t.formaPagamento||'-'}`;
   }
+  if (t.pacote === 'SIM') body += `<br><b>Pacote:</b> <span class="tag tag-blue">SIM</span>`;
   if (t.obs) body += `<br><b>Obs:</b> ${t.obs}`;
   if (loggedRole === 'admin' && t.criadoPor) {
     body += `<br><span style="font-size:0.78rem;color:var(--ink-muted)">Cadastrado por: <b>${t.criadoPor}</b>${t.criadoEm ? ' em ' + fmtDate(t.criadoEm) : ''}</span>`;
