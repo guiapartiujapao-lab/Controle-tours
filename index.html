@@ -602,6 +602,13 @@ body.role-vendedor .tab[data-tab="cs"]{display:flex!important}
           <div class="form-group"><label>Valor</label><input type="number" id="md-valor" step="0.01" placeholder="0"></div>
           <div class="form-group"><label>Pagamento</label><select id="md-pagamento"><option value="PIX">PIX</option><option value="CARTAO EMPRESA">Cartao Empresa</option><option value="BOLETO">Boleto</option><option value="DEBITO AUTOMATICO">Debito Automatico</option><option value="TRANSFERENCIA">Transferencia</option><option value="DINHEIRO">Dinheiro</option><option value="OUTRO">Outro</option></select></div>
         </div>
+        <div class="form-group">
+          <label>Comprovante</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="file" id="md-comprovante" accept="image/*,application/pdf" style="font-size:0.8rem">
+            <span id="md-comprovanteInfo" style="font-size:0.75rem;color:var(--ink-muted)"></span>
+          </div>
+        </div>
         <div class="form-row" style="margin-top:0.5rem">
           <button class="btn btn-primary" id="btnSalvarDespModal">Salvar</button>
           <button class="btn btn-secondary" id="btnCancelDespModal">Cancelar</button>
@@ -2101,13 +2108,18 @@ function populateDespMeses() {
     const pais = suf === 'JP' ? 'JAPAO' : 'BRASIL';
     const sel = document.getElementById('despMes' + suf);
     const allMeses = new Set();
+    // Sempre inclui os últimos 12 meses + mês atual
+    const now = new Date();
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      allMeses.add(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'));
+    }
     allDespesas.filter(d => d.pais === pais).forEach(d => { if (d.mes) allMeses.add(d.mes); });
     allModelos.filter(m => m.pais === pais && m.tipo === 'ANUAL' && m.mesRenovacao).forEach(m => {
       const y = new Date().getFullYear();
       allMeses.add(y + '-' + m.mesRenovacao);
     });
     const cur = getCurrentMonth();
-    allMeses.add(cur);
     const prev = sel.value || cur;
     const sorted = [...allMeses].sort().reverse();
     sel.innerHTML = sorted.map(m => `<option value="${m}"${m === prev ? ' selected' : ''}>${monthLabel(m)}</option>`).join('');
@@ -2124,6 +2136,8 @@ function setupDespesas(pais) {
     document.getElementById('md-descricao').value = '';
     document.getElementById('md-valor').value = '';
     document.getElementById('md-pagamento').value = 'PIX';
+    document.getElementById('md-comprovante').value = '';
+    document.getElementById('md-comprovanteInfo').innerHTML = '';
     document.getElementById('modalDespesa').classList.add('open');
   });
   document.getElementById('btnGerenciarFixas' + suf).addEventListener('click', () => {
@@ -2158,6 +2172,14 @@ document.getElementById('btnSalvarDespModal').addEventListener('click', async ()
   const mes = document.getElementById('despMes' + suf).value;
   if (!mes) { alert('Selecione um mes.'); return; }
   const data = { mes, pais: despModalPais, tipo: 'VARIAVEL', categoria, descricao, valor, pagamento };
+  const fileInput = document.getElementById('md-comprovante');
+  if (fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    if (file.size > 800 * 1024) { alert('Comprovante muito grande (max 800KB).'); return; }
+    const base64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+    data.comprovante = base64;
+    data.comprovanteNome = file.name;
+  }
   if (editingDespesaId) {
     await db.collection('despesas').doc(editingDespesaId).update(data);
     editingDespesaId = null;
@@ -2236,6 +2258,10 @@ function editDespesa(id) {
   document.getElementById('md-descricao').value = d.descricao || '';
   document.getElementById('md-valor').value = d.valor || '';
   document.getElementById('md-pagamento').value = d.pagamento || 'PIX';
+  document.getElementById('md-comprovante').value = '';
+  document.getElementById('md-comprovanteInfo').innerHTML = d.comprovante
+    ? `<a href="#" onclick="verComprovante(allDespesas.find(x=>x.id==='${id}').comprovante,'${(d.comprovanteNome||'Comprovante').replace(/'/g,"\\'")}');return false" style="color:var(--blue);font-size:0.75rem">📎 ${d.comprovanteNome||'Ver'}</a>`
+    : '';
   document.getElementById('modalDespesa').classList.add('open');
 }
 
@@ -2315,7 +2341,7 @@ function renderDespesas() {
     if (variaveis.length) {
       html += `<div class="card" style="margin-bottom:0.75rem;padding:1rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;font-size:0.85rem;color:var(--gold,#d97706)">VARIAVEIS</span><span style="font-size:0.8rem;font-weight:600;color:var(--gold,#d97706)">${fmt(totalVar)}</span></div>`;
       html += '<div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Descricao</th><th>Valor</th><th>Pagamento</th><th></th></tr></thead><tbody>';
-      variaveis.forEach(d => { html += `<tr><td><span class="tag">${d.categoria||'—'}</span></td><td>${d.descricao||'-'}</td><td>${fmt(d.valor)}</td><td>${d.pagamento||'-'}</td><td style="white-space:nowrap"><button class="btn btn-secondary" style="padding:2px 8px;font-size:0.7rem" onclick="editDespesa('${d.id}')">Editar</button> <button class="btn btn-secondary" style="padding:2px 8px;font-size:0.7rem;color:var(--red)" onclick="deleteDespesa('${d.id}')">X</button></td></tr>`; });
+      variaveis.forEach(d => { const comp = d.comprovante ? `<a href="#" onclick="verComprovante(allDespesas.find(x=>x.id==='${d.id}').comprovante,'${(d.comprovanteNome||'').replace(/'/g,"\\'")}');return false" title="${d.comprovanteNome||'Comprovante'}" style="color:var(--blue)">📎</a> ` : ''; html += `<tr><td><span class="tag">${d.categoria||'—'}</span></td><td>${comp}${d.descricao||'-'}</td><td>${fmt(d.valor)}</td><td>${d.pagamento||'-'}</td><td style="white-space:nowrap"><button class="btn btn-secondary" style="padding:2px 8px;font-size:0.7rem" onclick="editDespesa('${d.id}')">Editar</button> <button class="btn btn-secondary" style="padding:2px 8px;font-size:0.7rem;color:var(--red)" onclick="deleteDespesa('${d.id}')">X</button></td></tr>`; });
       html += '</tbody></table></div></div>';
     }
     if (!fixas.length && !anuais.length && !variaveis.length) {
