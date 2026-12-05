@@ -1706,7 +1706,7 @@ function showTourDetail(t) {
   if (loggedRole === 'admin' && t.criadoPor) {
     body += `<br><span style="font-size:0.78rem;color:var(--ink-muted)">Cadastrado por: <b>${t.criadoPor}</b>${t.criadoEm ? ' em ' + fmtDate(t.criadoEm) : ''}</span>`;
   }
-  if (loggedRole === 'vendedor' || loggedRole === 'admin') {
+  if (loggedRole === 'vendedor' || loggedRole === 'admin' || loggedRole === 'cs') {
     const sinalAtual = t.sinalPago === 'SIM' ? 'SIM' : 'NAO';
     const confAtual = t.restantePago === 'SIM' ? 'SIM' : 'NAO';
     body += `<hr style="margin:10px 0;border:none;border-top:1px solid var(--rule)">`;
@@ -1732,7 +1732,7 @@ function showTourDetail(t) {
     body += `</div>`;
   }
   document.getElementById('detailContent').innerHTML = body;
-  if (loggedRole === 'vendedor' || loggedRole === 'admin') {
+  if (loggedRole === 'vendedor' || loggedRole === 'admin' || loggedRole === 'cs') {
     const btnSinal = document.getElementById('btnToggleSinal');
     const btnConf = document.getElementById('btnToggleConf');
     if (btnSinal) btnSinal.addEventListener('click', async () => {
