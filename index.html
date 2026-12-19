@@ -130,6 +130,7 @@ th:not(:first-child),td:not(:first-child){text-align:right}
 .cal-guia-rafael{background:#c0c0c0;color:#111}
 .cal-guia-vitoria{background:#d946ef;color:#fff}
 .cal-guia-helo{background:#f5a623;color:#fff}
+.cal-guia-miki{background:#0d9488;color:#fff}
 .cal-cancelado{background:#1f1f1f;color:#fff}
 .cal-servico{background:#0ea5e9;color:#fff}
 .cal-legend{display:flex;gap:1rem;margin-top:0.75rem;font-size:0.75rem;color:var(--ink-muted);flex-wrap:wrap}
@@ -883,7 +884,7 @@ firebase.initializeApp({
 const db = firebase.firestore();
 
 const DESTINOS = ['MT FUJI','TOKYO TP','TOKYO CARRO','KAMAKURA','HAKONE','NIKKO','OSAKA','KYOTO','NARA','KOBE','HIROSHIMA','TOUR GASTRONOMICO','PERSONALIZADO'];
-const GUIAS = ['A DEFINIR','MAYRA','TOTTI','GABRIELLE','JONAS','CLINTE','LORRAN','KETLIN','NAOMI','PEDRO','KAORI','RAFAEL','VITORIA','HELO'];
+const GUIAS = ['A DEFINIR','MAYRA','TOTTI','GABRIELLE','JONAS','CLINTE','LORRAN','KETLIN','NAOMI','PEDRO','KAORI','RAFAEL','VITORIA','HELO','MIKI'];
 const GUIA_DESTINOS = {
   'MAYRA': ['TOKYO TP','MT FUJI','KAMAKURA','HAKONE'],
   'TOTTI': ['TOKYO TP','MT FUJI','KAMAKURA','HAKONE'],
@@ -3133,7 +3134,8 @@ const USERS = {
   'roteiro': { hash: '9bdd2e603b462fec11d175dbcb43287d9e3484a429181889059d5f050bfcfa8a', role: 'roteiro' },
   'vinicius': { hash: '31b8c81b6ecf97202ae03f3359947937e45757b00d11461bf36eafa051d7783d', role: 'cs' },
   'vitoria': { hash: '9bdd2e603b462fec11d175dbcb43287d9e3484a429181889059d5f050bfcfa8a', role: 'guia', guiaNome: 'VITORIA' },
-  'helo': { hash: '9bdd2e603b462fec11d175dbcb43287d9e3484a429181889059d5f050bfcfa8a', role: 'guia', guiaNome: 'HELO' }
+  'helo': { hash: '9bdd2e603b462fec11d175dbcb43287d9e3484a429181889059d5f050bfcfa8a', role: 'guia', guiaNome: 'HELO' },
+  'miki': { hash: '9bdd2e603b462fec11d175dbcb43287d9e3484a429181889059d5f050bfcfa8a', role: 'guia', guiaNome: 'MIKI' }
 };
 
 async function sha256(str) {
